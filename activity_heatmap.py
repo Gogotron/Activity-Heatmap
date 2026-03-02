@@ -17,7 +17,10 @@ def extract_data(entries):
     return data
 
 
-def draw_data(data, color_key, width=20, radius=2, border=2):
+def draw_data(data, color_key, width=20, radius=None, border=None):
+    if radius is None: radius = width // 10
+    if border is None: border = width // 10
+
     first = sorted(data.keys())[0]
     last = sorted(data.keys())[-1]
 
@@ -83,12 +86,16 @@ def main():
         color = (int(255*r2), int(255*r1), int(255*r2))
         return color
 
-    heatmap = draw_data(data, {
-        'func': dist_to_col,
-        'empty': (236, 236, 239),
-        'background': (255, 255, 255),
-    })
-    img = add_borders(heatmap, data, (255, 255, 255))
+    heatmap = draw_data(
+        data,
+        {
+            'func': dist_to_col,
+            'empty': (236, 236, 239),
+            'background': (255, 255, 255),
+        },
+        width=50
+    )
+    img = add_borders(heatmap, data, (255, 255, 255), width=50)
     img.show()
 
 if __name__ == '__main__':
