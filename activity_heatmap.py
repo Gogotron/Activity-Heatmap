@@ -1,6 +1,6 @@
 import json
 import datetime
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import math
 
 
@@ -47,6 +47,25 @@ def draw_data(data, color_key, width=20, radius=2, border=2):
     return img
 
 
+def add_borders(heatmap, data, bg_col, width=20):
+    first = sorted(data.keys())[0]
+    last = sorted(data.keys())[-1]
+    weeks = int(math.ceil((last-first).days / 7))
+    if last.weekday() <= first.weekday():
+        weeks += 1
+
+    origin = (int(width*1.2), int(width*1.2))
+    img = Image.new('RGB', (width*weeks+origin[0], width*7+origin[1]), bg_col)
+    img.paste(heatmap, origin)
+    draw = ImageDraw.Draw(img)
+
+    font = ImageFont.truetype("GitLabSans.woff2", size=int(width*0.7))
+    for i, char in enumerate(['M', 'W', 'F', 'S']):
+        draw.text((origin[0]//2, origin[1]+width//2+width*2*i), char, fill=(0,0,0), font=font, anchor='mm')
+
+    return img
+
+
 def main():
     with open('distances.json', 'r') as f:
         data = extract_data(json.load(f))
@@ -64,11 +83,12 @@ def main():
         color = (int(255*r2), int(255*r1), int(255*r2))
         return color
 
-    img = draw_data(data, {
+    heatmap = draw_data(data, {
         'func': dist_to_col,
         'empty': (236, 236, 239),
         'background': (255, 255, 255),
     })
+    img = add_borders(heatmap, data, (255, 255, 255))
     img.show()
 
 if __name__ == '__main__':
