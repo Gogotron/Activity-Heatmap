@@ -25,18 +25,18 @@ def draw_data(data, color_key, width=20, radius=2, border=2):
     if last.weekday() <= first.weekday():
         weeks += 1
 
-    img = Image.new('RGB', (width*weeks, width*7), (255, 255, 255))
+    img = Image.new('RGB', (width*weeks, width*7), color_key['background'])
     draw = ImageDraw.Draw(img)
 
     for i in range(weeks):
         for j in range(7):
             date = datetime.date.fromordinal(last.toordinal() - (weeks-1-i)*7 - (last.weekday()-j))
             if date < first or date > last:
-                color = (255, 255, 255)
+                color = color_key['background']
             elif data.get(date, 0) == 0:
-                color = (236, 236, 239)
+                color = color_key['empty']
             else:
-                color = color_key(data.get(date, 0))
+                color = color_key['func'](data.get(date, 0))
 
             draw.rounded_rectangle(
                 (i*width+border, j*width+border, (i+1)*width-border, (j+1)*width-border),
@@ -64,7 +64,11 @@ def main():
         color = (int(255*r2), int(255*r1), int(255*r2))
         return color
 
-    img = draw_data(data, dist_to_col)
+    img = draw_data(data, {
+        'func': dist_to_col,
+        'empty': (236, 236, 239),
+        'background': (255, 255, 255),
+    })
     img.show()
 
 if __name__ == '__main__':
