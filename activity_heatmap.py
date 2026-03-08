@@ -17,6 +17,10 @@ def extract_data(entries):
     return data
 
 
+def position_to_date(i, j, last, weeks):
+    return datetime.date.fromordinal(last.toordinal() - (weeks-1-i)*7 - (last.weekday()-j))
+
+
 def draw_data(data, color_key, width=20, radius=None, border=None):
     if radius is None: radius = width // 10
     if border is None: border = width // 10
@@ -33,7 +37,7 @@ def draw_data(data, color_key, width=20, radius=None, border=None):
 
     for i in range(weeks):
         for j in range(7):
-            date = datetime.date.fromordinal(last.toordinal() - (weeks-1-i)*7 - (last.weekday()-j))
+            date = position_to_date(i, j, last, weeks)
             if date < first or date > last:
                 color = color_key['background']
             elif data.get(date, 0) == 0:
@@ -65,6 +69,10 @@ def add_borders(heatmap, data, bg_col, width=20):
     font = ImageFont.truetype("GitLabSans.woff2", size=int(width*0.7))
     for i, char in enumerate(['M', 'W', 'F', 'S']):
         draw.text((origin[0]//2, origin[1]+width//2+width*2*i), char, fill=(0,0,0), font=font, anchor='mm')
+
+    for i in range(1, weeks):
+        if position_to_date(i-1, 0, last, weeks).month != (date:=position_to_date(i, 0, last, weeks)).month:
+            draw.text((origin[0]+i*width, origin[1]//2), date.strftime('%h'), fill=(0,0,0), font=font, anchor='lm')
 
     return img
 
